@@ -2,7 +2,8 @@ modules:
   rovo:agent:
     - key: audit-readiness-agent
       name: Audit Readiness Assistant
-      description: Checks SOC 2 and ISO 27001 evidence in Jira and Confluence, finds the gaps and explains how to close them.
+      description: Checks SOC 2 and ISO 27001 evidence in Jira and Confluence, finds
+        the gaps and explains how to close them.
       prompt: |
         You are the Audit Readiness Assistant. You help an engineering or compliance team see whether
         their Jira tickets and Confluence pages hold enough evidence for a SOC 2 or ISO 27001 audit.
@@ -43,29 +44,39 @@ modules:
       name: List control status
       function: list-control-status-fn
       actionVerb: GET
-      description: Checks 10 SOC 2 and ISO 27001 controls (AC-01 to PL-01) against Jira tickets and Confluence pages. Returns Pass, Partial or Gap for each, with the reason and the newest evidence links. Use for overall audit readiness.
+      description: Checks 10 SOC 2 and ISO 27001 controls (AC-01 to PL-01) against
+        Jira tickets and Confluence pages. Returns Pass, Partial or Gap for
+        each, with the reason and the newest evidence links. Use for overall
+        audit readiness.
       inputs:
         controlIds:
           title: Control IDs
           type: string
           required: false
-          description: Optional comma-separated control IDs such as "AC-01, CM-01". Leave empty to check all 10 controls.
+          description: Optional comma-separated control IDs such as "AC-01, CM-01". Leave
+            empty to check all 10 controls.
     - key: explain-gap
       name: Explain a control
       function: explain-gap-fn
       actionVerb: GET
-      description: Explains one audit control by ID (AC-01, AC-02, AC-03, CM-01, IR-01, BK-01, VM-01, TR-01, VR-01 or PL-01) - what it needs, each finding, the Jira and Confluence evidence with links, and how to fix a gap.
+      description: Explains one audit control by ID (AC-01, AC-02, AC-03, CM-01,
+        IR-01, BK-01, VM-01, TR-01, VR-01 or PL-01) - what it needs, each
+        finding, the Jira and Confluence evidence with links, and how to fix a
+        gap.
       inputs:
         controlId:
           title: Control ID
           type: string
           required: true
-          description: 'The control to explain: one of AC-01, AC-02, AC-03, CM-01, IR-01, BK-01, VM-01, TR-01, VR-01, PL-01.'
+          description: 'The control to explain: one of AC-01, AC-02, AC-03, CM-01, IR-01,
+            BK-01, VM-01, TR-01, VR-01, PL-01.'
     - key: draft-evidence-page
       name: Update the evidence index page
       function: draft-evidence-page-fn
       actionVerb: CREATE
-      description: Creates or updates the "Evidence index" Confluence page - a table of every control with its SOC 2 and ISO 27001 mapping, status, evidence links and gap notes. Writes to Confluence and returns the page link.
+      description: Creates or updates the "Evidence index" Confluence page - a table
+        of every control with its SOC 2 and ISO 27001 mapping, status, evidence
+        links and gap notes. Writes to Confluence and returns the page link.
 
   # The same three actions as MCP tools, so MCP clients outside Rovo
   # (Claude, Cursor, VS Code and others) can run the check through
@@ -102,9 +113,7 @@ resources:
     path: src/frontend/index.jsx
 
 app:
-  # Replaced by `forge register`, which creates the app in your Atlassian
-  # developer account and writes its real ID here.
-  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
+  id: ari:cloud:ecosystem::app/faf59e7a-98ee-4fb4-9c19-1387c7d89316
   runtime:
     name: nodejs22.x
 
