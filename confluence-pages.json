@@ -1,0 +1,54 @@
+{
+  "_note": "Made-up Confluence pages for the fictional Lumenpath Labs. Confluence won't let you backdate a page, so each page carries a 'Review date' line that the seed script fills from 'days_ago'. The app should parse that line, and fall back to the page's last-updated date. Body is Confluence storage format (simple HTML).",
+  "space_key": "COMP",
+  "pages": [
+    {
+      "title": "Information Security Policy",
+      "labels": ["policy"],
+      "days_ago": 120,
+      "body": "<p><strong>Owner:</strong> Security Lead</p><p><strong>Review date:</strong> {date}</p><h2>Purpose</h2><p>Sets how Lumenpath Labs protects customer and company data.</p><h2>Scope</h2><p>All staff, contractors and systems that store or process company data.</p><h2>Key rules</h2><ul><li>Access is granted on least privilege and reviewed every quarter.</li><li>Production changes need a named approver and a test record.</li><li>Incidents of Sev1 or Sev2 get a postmortem within 10 days.</li><li>Backups are restore-tested every quarter.</li></ul>"
+    },
+    {
+      "title": "Access Control Policy",
+      "labels": ["policy"],
+      "days_ago": 120,
+      "body": "<p><strong>Owner:</strong> Head of Engineering</p><p><strong>Review date:</strong> {date}</p><p>Joiners get role-based groups only. Leavers lose all access within 1 working day. Admin access needs written approval and expires after 7 days unless renewed.</p>"
+    },
+    {
+      "title": "Incident Response Plan",
+      "labels": ["policy"],
+      "days_ago": 200,
+      "body": "<p><strong>Owner:</strong> Security Lead</p><p><strong>Review date:</strong> {date}</p><p>Severity levels, on-call rota, communication steps, and the rule that every Sev1 and Sev2 gets a blameless postmortem within 10 days.</p>"
+    },
+    {
+      "title": "Access review record: Q2",
+      "labels": ["access-review-record"],
+      "days_ago": 130,
+      "body": "<p><strong>Review date:</strong> {date}</p><p>Systems: AWS IAM, GitHub org, Jira. Accounts reviewed: 42. Removed: 3.</p><p><strong>Signed off by:</strong> Priya Menon</p>"
+    },
+    {
+      "title": "Postmortem: delayed email notifications",
+      "labels": ["postmortem"],
+      "days_ago": 36,
+      "body": "<p><strong>Review date:</strong> {date}</p><p><strong>Incident:</strong> SEV2, delayed email notifications.</p><h2>What happened</h2><p>A config push crashed the queue consumer; emails were delayed up to 2 hours.</p><h2>Actions</h2><ul><li>Validate config in CI before deploy.</li><li>Alert on queue depth over 1,000.</li></ul>"
+    },
+    {
+      "title": "Backup restore test log",
+      "labels": ["restore-test-log"],
+      "days_ago": 40,
+      "body": "<p><strong>Review date:</strong> {date}</p><table><tbody><tr><th>System</th><th>Result</th><th>Restore time</th></tr><tr><td>Orders DB</td><td>Pass, row counts matched</td><td>38 min (target 60)</td></tr></tbody></table>"
+    },
+    {
+      "title": "Security awareness training: completion record",
+      "labels": ["training-record"],
+      "days_ago": 200,
+      "body": "<p><strong>Review date:</strong> {date}</p><p>Annual training completed by 48 of 50 staff. 2 on leave, due on return.</p>"
+    },
+    {
+      "title": "Vendor register",
+      "labels": ["vendor-register"],
+      "days_ago": 60,
+      "body": "<p><strong>Owner:</strong> Security Lead</p><p><strong>Review date:</strong> {date}</p><table><tbody><tr><th>Vendor</th><th>Data shared</th><th>Risk</th></tr><tr><td>Cloud hosting provider</td><td>All production data</td><td>High</td></tr><tr><td>Email delivery service</td><td>Customer emails</td><td>Medium</td></tr><tr><td>Payment gateway</td><td>Card payments (tokenised)</td><td>High</td></tr></tbody></table>"
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "_note": "Made-up tickets for a fictional company, Lumenpath Labs. 'days_ago' is when the evidence happened; the seed script turns it into the due date, because Jira won't let you backdate Created or Resolved. The app should read evidence date = due date when set, else resolution date. 'done' true means the script moves the ticket to Done. Designed so 5 of the 10 controls pass and 5 show a gap.",
+  "project_key": "SEC",
+  "issues": [
+    {"summary": "Q2 user access review: AWS, GitHub, Jira", "labels": ["access-review"], "days_ago": 130, "done": true, "body": ["Reviewed 42 accounts across AWS IAM, GitHub org and Jira.", "Removed 3 stale accounts.", "Approver: Priya Menon (Head of Engineering)"]},
+    {"summary": "Q1 user access review", "labels": ["access-review"], "days_ago": 220, "done": true, "body": ["Reviewed 38 accounts.", "Approver: Priya Menon"]},
+
+    {"summary": "Offboard: R. Sharma (last day)", "labels": ["offboarding"], "days_ago": 20, "done": true, "body": ["Disabled SSO, revoked AWS keys, removed from GitHub org within 1 day.", "Approver: IT Ops"]},
+    {"summary": "Offboard: K. Iyer (contract ended)", "labels": ["offboarding"], "days_ago": 55, "done": true, "body": ["All access removed same day.", "Approver: IT Ops"]},
+    {"summary": "Onboard: new SRE, A. Das", "labels": ["onboarding"], "days_ago": 15, "done": true, "body": ["Standard engineer group only.", "Approver: Priya Menon"]},
+
+    {"summary": "Grant AWS admin to on-call lead for DB migration (time-boxed 7 days)", "labels": ["privileged-access"], "days_ago": 30, "done": true, "body": ["Break-glass role, auto-expires after 7 days.", "Approver: Priya Menon"]},
+    {"summary": "Grant Jira org admin to PMO lead", "labels": ["privileged-access"], "days_ago": 70, "done": true, "body": ["Needed to manage schemes.", "Approver: CTO"]},
+
+    {"summary": "Deploy payments-api v2.14 to prod", "labels": ["prod-change"], "days_ago": 4, "done": true, "body": ["Release notes linked.", "Approver: Priya Menon", "Test: CI run #4812 green"]},
+    {"summary": "Rotate TLS certs on public load balancer", "labels": ["prod-change"], "days_ago": 9, "done": true, "body": ["Scheduled change window 02:00 to 02:30.", "Approver: Security Lead", "Test: smoke test passed"]},
+    {"summary": "Hotfix: raise DB connection pool limit in prod", "labels": ["prod-change"], "days_ago": 6, "done": true, "body": ["Pushed directly during an incident.", "Test: none recorded"]},
+    {"summary": "Terraform: add read replica to orders DB", "labels": ["prod-change"], "days_ago": 18, "done": true, "body": ["Plan reviewed in PR.", "Approver: Platform Lead", "Test: terraform plan attached"]},
+    {"summary": "Upgrade Kubernetes node group to 1.31", "labels": ["prod-change"], "days_ago": 25, "done": true, "body": ["Rolling upgrade, no downtime.", "Approver: Platform Lead", "Test: staging upgrade 3 days earlier"]},
+
+    {"summary": "SEV1: checkout errors for 47 minutes", "labels": ["incident", "sev1"], "days_ago": 21, "done": true, "body": ["Root cause: connection pool exhausted after traffic spike.", "Resolved by raising the pool limit (see hotfix ticket).", "Postmortem: not yet written"]},
+    {"summary": "SEV2: delayed email notifications", "labels": ["incident", "sev2"], "days_ago": 40, "done": true, "body": ["Queue consumer crashed after a bad config push.", "Postmortem: see Confluence page 'Postmortem: delayed email notifications'"]},
+
+    {"summary": "Quarterly backup restore test: orders DB", "labels": ["backup-restore-test"], "days_ago": 40, "done": true, "body": ["Restored latest snapshot to an isolated account; row counts matched.", "Restore took 38 minutes against a 60 minute target.", "Approver: Platform Lead"]},
+
+    {"summary": "CVE in OpenSSL on base image (critical)", "labels": ["vulnerability"], "priority": "Highest", "days_ago": 12, "done": false, "body": ["Found by weekly image scan.", "Fix: rebuild base image and redeploy 14 services.", "Fix-by: 7 days from discovery"]},
+    {"summary": "Outdated lodash in admin portal (high)", "labels": ["vulnerability"], "priority": "High", "days_ago": 10, "done": false, "body": ["Dependency scan finding.", "Fix-by: 30 days from discovery"]},
+    {"summary": "Missing security headers on marketing site (medium)", "labels": ["vulnerability"], "priority": "Medium", "days_ago": 35, "done": true, "body": ["Added CSP and HSTS headers."]},
+
+    {"summary": "Annual vendor review: cloud hosting provider", "labels": ["vendor-review"], "days_ago": 90, "done": true, "body": ["Reviewed the provider's SOC 2 report and bridge letter.", "Approver: Security Lead"]},
+    {"summary": "Annual vendor review: email delivery service", "labels": ["vendor-review"], "days_ago": 150, "done": true, "body": ["Reviewed security questionnaire and DPA.", "Approver: Security Lead"]}
+  ]
+}

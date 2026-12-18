@@ -1,0 +1,120 @@
+{
+  "_note": "Starter control list for the Codegeist demo. Mappings are common reference points, written from general knowledge of SOC 2 (2017 Trust Services Criteria) and ISO/IEC 27001:2022 Annex A. Check them before you show them to judges. Nothing here comes from any employer's audit material.",
+  "evidence_window_days_default": 90,
+  "controls": [
+    {
+      "id": "AC-01",
+      "name": "Quarterly user access review",
+      "soc2": ["CC6.2", "CC6.3"],
+      "iso27001": ["A.5.18"],
+      "frequency": "quarterly",
+      "evidence": {
+        "jira": { "labels": ["access-review"], "must_be_done": true, "window_days": 92 },
+        "confluence": { "labels": ["access-review-record"], "window_days": 92 }
+      },
+      "gap_hint": "No completed access review ticket or signed-off review page in the last quarter."
+    },
+    {
+      "id": "AC-02",
+      "name": "Joiner and leaver access changes",
+      "soc2": ["CC6.2", "CC6.3"],
+      "iso27001": ["A.5.18", "A.6.5"],
+      "frequency": "per event",
+      "evidence": {
+        "jira": { "labels": ["offboarding"], "must_be_done": true, "max_days_open": 2 }
+      },
+      "gap_hint": "A leaver ticket stayed open more than 2 days, so access may have outlived the person."
+    },
+    {
+      "id": "AC-03",
+      "name": "Privileged access approval",
+      "soc2": ["CC6.1"],
+      "iso27001": ["A.8.2"],
+      "frequency": "per event",
+      "evidence": {
+        "jira": { "labels": ["privileged-access"], "requires_approver_field": true }
+      },
+      "gap_hint": "Admin access granted with no named approver on the ticket."
+    },
+    {
+      "id": "CM-01",
+      "name": "Production change approval",
+      "soc2": ["CC8.1"],
+      "iso27001": ["A.8.32"],
+      "frequency": "per event",
+      "evidence": {
+        "jira": { "labels": ["prod-change"], "requires_approver_field": true, "requires_linked_test": true }
+      },
+      "gap_hint": "A production change shipped without an approver or a linked test record."
+    },
+    {
+      "id": "IR-01",
+      "name": "Incident response and postmortem",
+      "soc2": ["CC7.3", "CC7.4", "CC7.5"],
+      "iso27001": ["A.5.24", "A.5.25", "A.5.26", "A.5.27"],
+      "frequency": "per event",
+      "evidence": {
+        "jira": { "labels": ["incident"], "must_be_done": true },
+        "confluence": { "labels": ["postmortem"], "link_from_issue": true, "within_days_of_resolution": 10 }
+      },
+      "gap_hint": "A resolved Sev1 or Sev2 incident has no postmortem page linked within 10 days."
+    },
+    {
+      "id": "BK-01",
+      "name": "Backup restore test",
+      "soc2": ["A1.2", "A1.3"],
+      "iso27001": ["A.8.13"],
+      "frequency": "quarterly",
+      "evidence": {
+        "jira": { "labels": ["backup-restore-test"], "must_be_done": true, "window_days": 92 },
+        "confluence": { "labels": ["restore-test-log"], "window_days": 92 }
+      },
+      "gap_hint": "No restore test recorded this quarter. Backups that were never restored are not proven."
+    },
+    {
+      "id": "VM-01",
+      "name": "Vulnerability remediation within SLA",
+      "soc2": ["CC7.1"],
+      "iso27001": ["A.8.8"],
+      "frequency": "continuous",
+      "evidence": {
+        "jira": { "labels": ["vulnerability"], "sla_days_by_priority": { "Highest": 7, "High": 30, "Medium": 90 } }
+      },
+      "gap_hint": "A critical or high vulnerability is past its fix-by date."
+    },
+    {
+      "id": "TR-01",
+      "name": "Security awareness training",
+      "soc2": ["CC1.4", "CC2.2"],
+      "iso27001": ["A.6.3"],
+      "frequency": "yearly",
+      "evidence": {
+        "confluence": { "labels": ["training-record"], "window_days": 365 }
+      },
+      "gap_hint": "No training completion record in the last 12 months."
+    },
+    {
+      "id": "VR-01",
+      "name": "Vendor risk review",
+      "soc2": ["CC9.2"],
+      "iso27001": ["A.5.19", "A.5.21", "A.5.22"],
+      "frequency": "yearly",
+      "evidence": {
+        "confluence": { "labels": ["vendor-register"], "window_days": 365 },
+        "jira": { "labels": ["vendor-review"], "must_be_done": true, "window_days": 365 }
+      },
+      "gap_hint": "A vendor in the register has no review ticket in the last year."
+    },
+    {
+      "id": "PL-01",
+      "name": "Information security policy reviewed",
+      "soc2": ["CC5.3", "CC2.2"],
+      "iso27001": ["A.5.1"],
+      "frequency": "yearly",
+      "evidence": {
+        "confluence": { "labels": ["policy"], "window_days": 365, "requires_owner": true }
+      },
+      "gap_hint": "A policy page was last updated more than a year ago or has no owner."
+    }
+  ]
+}
