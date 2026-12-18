@@ -143,19 +143,39 @@ def seed_confluence(c, data):
         print(f"Page  {page_id or '(dry-run)':10} {page['title']}")
 
 
+def check_site(c):
+    """Fail early, with a readable message, if the site or the login is wrong."""
+    try:
+        me = c.call("GET", "/rest/api/3/myself")
+    except RuntimeError as e:
+        text = str(e)
+        if "temporarily unavailable" in text or " 404" in text:
+            sys.exit(f"{c.site} is not serving Jira right now. Check ATLASSIAN_SITE is your site's address "
+                     "(https://name.atlassian.net, nothing after .net), open it in a browser to see that "
+                     "Jira loads, and if the site is new, wait a few minutes and try again.\n" + text)
+        if " 401" in text or " 403" in text:
+            sys.exit("The site rejected the login. Check ATLASSIAN_EMAIL is your Atlassian email and "
+                     "ATLASSIAN_API_TOKEN is a classic API token from that account.\n" + text)
+        raise
+    print(f"Connected to {c.site} as {me.get('displayName') or me.get('emailAddress') or 'you'}")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--only", choices=["jira", "confluence"])
     args = ap.parse_args()
 
-    site = os.environ.get("ATLASSIAN_SITE", "https://example.atlassian.net")
-    email = os.environ.get("ATLASSIAN_EMAIL", "")
-    token = os.environ.get("ATLASSIAN_API_TOKEN", "")
+    # strip(): Windows `set NAME=value ` keeps a trailing space.
+    site = os.environ.get("ATLASSIAN_SITE", "https://example.atlassian.net").strip().strip('"')
+    email = os.environ.get("ATLASSIAN_EMAIL", "").strip().strip('"')
+    token = os.environ.get("ATLASSIAN_API_TOKEN", "").strip().strip('"')
     if not args.dry_run and not (email and token and "ATLASSIAN_SITE" in os.environ):
         sys.exit("Set ATLASSIAN_SITE, ATLASSIAN_EMAIL and ATLASSIAN_API_TOKEN first.")
 
     c = Client(site, email, token, args.dry_run)
+    if not args.dry_run:
+        check_site(c)
     if args.only in (None, "jira"):
         seed_jira(c, load("jira-issues.json"))
     if args.only in (None, "confluence"):
