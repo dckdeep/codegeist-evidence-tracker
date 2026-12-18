@@ -8,6 +8,7 @@ Drafted 18 Dec 2026, before the build. Update every line marked [check] once the
 ## Category and bonus
 - Category: Apps for Business Teams (or Apps for Software Teams) [check which fits better on the form]
 - Bonus prize: Best Agents (uses the `rovo:agent` module)
+- Bonus prize: the MCP prize (uses the `rovo:mcp` module) [check: the prize's exact name, and whether one entry can go for both bonus prizes]
 
 ## Description
 
@@ -21,7 +22,8 @@ Every growing company that sells to bigger customers ends up facing a SOC 2 or I
 - **Builds an evidence index page** in Confluence: one row per control, with its SOC 2 and ISO 27001:2022 references, status, and evidence links, ready to hand to an auditor.
 
 ### How it's built
-- Forge app with a `rovo:agent` module and Rovo actions for listing control status, explaining a gap and drafting the evidence page. [check module names against manifest.yml]
+- Forge app with a `rovo:agent` module and Rovo actions for listing control status, explaining a gap and drafting the evidence page: `list-control-status`, `explain-gap` and `draft-evidence-page`.
+- A `rovo:mcp` module, "Audit Readiness", that exposes the same three actions as MCP tools, so MCP clients outside Rovo can run the check through Atlassian's MCP server.
 - The gap check is deterministic code, not a prompt: it queries Jira with JQL and Confluence with CQL by label, reads evidence dates, and applies each control's rule from a control catalogue. The agent explains results; it never invents them.
 - Runs entirely inside Atlassian on Forge, so no data leaves the customer's site.
 

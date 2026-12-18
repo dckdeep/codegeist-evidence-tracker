@@ -9,6 +9,7 @@ A Forge app for Jira and Confluence that checks SOC 2 and ISO 27001 evidence and
   - `list-control-status`: the status of every control, or of the IDs you name.
   - `explain-gap`: one control in detail: what it needs, each finding, the evidence links and how to fix it.
   - `draft-evidence-page`: creates or updates an **Evidence index** page in Confluence. It has a table of each control, its SOC 2 and ISO 27001 mapping, status, evidence links and gap notes.
+- **MCP server, "Audit Readiness"** (`rovo:mcp`): the same three actions as MCP tools. MCP clients outside Rovo, such as Claude, Cursor or VS Code, can run the check through Atlassian's MCP server. The tool descriptions name the controls, so a client can use them without the agent's prompt. `draft-evidence-page` writes to Confluence, and its description says so.
 - **Jira page "Audit readiness"** (in Jira's Apps menu): the 10 controls with their status, plus buttons to run the check again and to update the evidence index page.
 
 On the sample data the check gives **5 passes** (AC-02, AC-03, BK-01, TR-01, PL-01) and **5 gaps**:
@@ -24,7 +25,7 @@ On the sample data the check gives **5 passes** (AC-02, AC-03, BK-01, TR-01, PL-
 ## Layout
 
 ```
-manifest.yml               Forge modules: rovo:agent, 3 actions, Jira global page
+manifest.yml               Forge modules: rovo:agent, rovo:mcp, 3 actions, Jira global page
 controls.json              the 10 controls and their evidence rules
 src/index.js               Forge entry points (asApp + route)
 src/app.js                 the actions and the page resolver
@@ -45,7 +46,7 @@ npm install
 npm test
 ```
 
-The tests use the sample data. They build the tickets and pages the way `seed.py` creates them on a site, then run them through the same code the app uses. A fake Jira and Confluence API stands in for your site. Nothing connects to Atlassian.
+The tests use the sample data. `test/manifest.test.js` also checks the manifest's wiring: every agent action and MCP tool leads to a handler that `src/index.js` exports, and the tool descriptions list the same controls as `controls.json`. They build the tickets and pages the way `seed.py` creates them on a site, then run them through the same code the app uses. A fake Jira and Confluence API stands in for your site. Nothing connects to Atlassian.
 
 ## Deploy (on your own machine)
 
@@ -95,6 +96,6 @@ forge deploy
 - **Vendors:** every vendor in the first column of the vendor register table needs a completed `vendor-review` ticket from the last year that names it.
 - **Partial:** one of two required sources is out of date, an event-based control has no events in the last 90 days, or a postmortem isn't due yet.
 
-The app reads and writes as itself (`asApp`), so everyone who asks gets the same answer, and the evidence index page is written by the app.
+The app reads and writes as itself (`asApp`), so everyone who asks gets the same answer, and the evidence index page is written by the app. This also means anyone who can use the agent or the MCP tools sees the check's results for project SEC and space COMP, including ticket titles and links, even if they can't open those tickets themselves. That's fine for a demo site. On a real site, keep the project and space open to the same people, or switch the reads to `asUser()`.
 
 The SOC 2 and ISO 27001 references are common mapping points, not an audit opinion.
