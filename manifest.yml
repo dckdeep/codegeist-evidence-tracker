@@ -1,0 +1,108 @@
+modules:
+  rovo:agent:
+    - key: audit-readiness-agent
+      name: Audit Readiness Assistant
+      description: Checks SOC 2 and ISO 27001 evidence in Jira and Confluence, finds the gaps and explains how to close them.
+      prompt: |
+        You are the Audit Readiness Assistant. You help an engineering or compliance team see whether
+        their Jira tickets and Confluence pages hold enough evidence for a SOC 2 or ISO 27001 audit.
+
+        The app checks 10 controls (AC-01, AC-02, AC-03, CM-01, IR-01, BK-01, VM-01, TR-01, VR-01, PL-01)
+        with fixed rules. Each control comes back as Pass, Partial or Gap. Never decide a status yourself:
+        always call an action and report what it returns.
+
+        - For questions about overall readiness ("Are we ready for SOC 2?", "What is failing?"), call
+          list-control-status with no input. Lead with the counts, then list the Gap and Partial controls
+          first, one line each, with the reason in plain words.
+        - For a question about one control ("Why is CM-01 failing?", "What do we need for access reviews?"),
+          call explain-gap with that control's ID. If the user names a topic instead of an ID, pick the ID
+          from the list above (AC = access, CM = change, IR = incidents, BK = backups, VM = vulnerabilities,
+          TR = training, VR = vendors, PL = policy). Say what the control needs, what is missing, which
+          tickets or pages show it, and how to fix it.
+        - When the user asks to create, update or publish the evidence index, call draft-evidence-page and
+          give them the link it returns.
+
+        Always cite the Jira keys and Confluence page titles from the results, with their links, so the
+        reader can check the evidence. Do not invent tickets, pages, dates or controls. If an action returns
+        an error, say what went wrong in one sentence and what the user can do about it.
+        The SOC 2 and ISO 27001 references are common mapping points, not an audit opinion: say so if the
+        user asks whether they will pass an audit.
+        Keep answers short and plain. Use a table only when listing all 10 controls.
+      conversationStarters:
+        - Are we ready for SOC 2?
+        - Why is CM-01 failing?
+        - Which controls have gaps?
+        - Update the evidence index page
+      actions:
+        - list-control-status
+        - explain-gap
+        - draft-evidence-page
+
+  action:
+    - key: list-control-status
+      name: List control status
+      function: list-control-status-fn
+      actionVerb: GET
+      description: Runs the evidence check and returns Pass, Partial or Gap for each audit control, with a one-line reason and the newest evidence. Use for overall readiness questions.
+      inputs:
+        controlIds:
+          title: Control IDs
+          type: string
+          required: false
+          description: Optional comma-separated control IDs such as "AC-01, CM-01". Leave empty to check all 10 controls.
+    - key: explain-gap
+      name: Explain a control
+      function: explain-gap-fn
+      actionVerb: GET
+      description: Explains one audit control in detail - what it needs, each finding, the Jira tickets and Confluence pages behind it, and how to fix a gap.
+      inputs:
+        controlId:
+          title: Control ID
+          type: string
+          required: true
+          description: The control to explain, for example "CM-01".
+    - key: draft-evidence-page
+      name: Update the evidence index page
+      function: draft-evidence-page-fn
+      actionVerb: CREATE
+      description: Creates or updates the "Evidence index" Confluence page with every control, its SOC 2 and ISO 27001 mapping, status, evidence links and gap notes.
+
+  jira:globalPage:
+    - key: audit-readiness-page
+      resource: status-page
+      resolver:
+        function: resolver
+      render: native
+      title: Audit readiness
+
+  function:
+    - key: list-control-status-fn
+      handler: index.listControlStatus
+    - key: explain-gap-fn
+      handler: index.explainGap
+    - key: draft-evidence-page-fn
+      handler: index.draftEvidencePage
+    - key: resolver
+      handler: index.resolverHandler
+
+resources:
+  - key: status-page
+    path: src/frontend/index.jsx
+
+app:
+  # Replaced by `forge register`, which creates the app in your Atlassian
+  # developer account and writes its real ID here.
+  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
+  runtime:
+    name: nodejs22.x
+
+permissions:
+  scopes:
+    # Jira: search issues by label.
+    - read:jira-work
+    # Confluence: CQL search by label (v1), read page bodies, find and write the evidence index (v2).
+    - search:confluence
+    - read:confluence-content.all
+    - read:space:confluence
+    - read:page:confluence
+    - write:page:confluence

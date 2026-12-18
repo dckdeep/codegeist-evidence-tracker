@@ -34,7 +34,7 @@ Forge, Rovo, Jira and Confluence REST APIs, JavaScript. [check]
 ## Instructions for judges
 1. Open the installation link and install the app on your test site. [check: link]
 2. Create a Jira project with key **SEC** and a Confluence space with key **COMP**.
-3. Load the sample data (a made-up company, Lumenpath Labs): set ATLASSIAN_SITE, ATLASSIAN_EMAIL and ATLASSIAN_API_TOKEN, then run `python3 seed.py`. [check: where judges get the script, e.g. a public repo or a zip]
+3. Load the sample data (a made-up company, Lumenpath Labs): set ATLASSIAN_SITE, ATLASSIAN_EMAIL and ATLASSIAN_API_TOKEN, then run `python3 sample-data/seed.py`. [check: where judges get the script, e.g. a public repo or a zip]
 4. Open Rovo chat, pick **Audit Readiness Assistant**, and ask "Are we ready for SOC 2?"
 5. Expected: 5 controls pass and 5 show gaps (access review overdue, a prod hotfix with no approver, a Sev1 with no postmortem, a critical CVE past its fix-by date, a vendor with no review).
 6. Ask "Create the evidence page" and open the new page in the COMP space.

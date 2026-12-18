@@ -101,7 +101,7 @@
       "frequency": "yearly",
       "evidence": {
         "confluence": { "labels": ["vendor-register"], "window_days": 365 },
-        "jira": { "labels": ["vendor-review"], "must_be_done": true, "window_days": 365 }
+        "jira": { "labels": ["vendor-review"], "must_be_done": true, "window_days": 365, "covers_register_vendors": true }
       },
       "gap_hint": "A vendor in the register has no review ticket in the last year."
     },
