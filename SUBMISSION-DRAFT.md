@@ -35,7 +35,18 @@ Every growing company that sells to bigger customers ends up facing a SOC 2 or I
 ## Challenges we ran into
 Jira and Confluence don't let you backdate tickets or pages, so the sample data carries its evidence dates in due dates and "Review date:" lines, and the rules read those first. Confluence also returns fewer search results per page when page bodies are included; the tests caught that, and the search now follows Confluence's "next" links.
 
-## What's next
+## Accomplishments that we're proud of
+- The status comes from plain rules, not a model, so the same data always gives the same answer, and every Pass or Gap links to the ticket or page behind it.
+- One set of three actions serves the Rovo agent, MCP clients and the Jira page, so all three always agree.
+- The gaps are the kind auditors actually flag: a hotfix shipped during an incident with no approver, a Sev1 with no postmortem, a vendor that was never reviewed.
+- 23 tests cover every rule on the sample data, the agent's actions against a fake Jira and Confluence, and the manifest's wiring.
+
+## What we learned
+- On Forge, the same action can be a Rovo agent tool and an MCP tool. Outside Rovo, though, the tool description is all a client sees, so it has to name the controls and say when it writes data.
+- Separating the checking from the explaining makes an agent easier to trust: the rules decide the status, and the agent explains it and points to the evidence.
+- The app reads as itself, so anyone who can use the agent sees the results. For a real company, you'd keep the compliance project and space open to the same people, or switch to reading as the user.
+
+## What's next for Audit Readiness Assistant
 More controls, a control catalogue each company can edit, reminders before evidence goes stale, and a Marketplace listing.
 
 **Built with** (tags)
