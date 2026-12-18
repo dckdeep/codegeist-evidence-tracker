@@ -50,7 +50,14 @@ The tests use the sample data. `test/manifest.test.js` also checks the manifest'
 
 ## Deploy (on your own machine)
 
-Node 22 or 24 and an Atlassian account with a Forge API token. See `BUILD-PLAN.md` for the accounts and tokens.
+You need:
+- **Node.js** 22.23.4 or newer in the 22.x line, or 24.22.1 or newer in the 24.x line. The Forge CLI won't run on older versions.
+- **An Atlassian developer account**: sign up at developer.atlassian.com.
+- **Two API tokens** from id.atlassian.com → Security → API tokens:
+  - one made with **Create API token with scopes** for the **Forge** app, used by `forge login`
+  - one **classic** token, used by `seed.py`
+
+Atlassian shows each token only once. Keep them out of this repo.
 
 ```bash
 npm install -g @forge/cli@latest
