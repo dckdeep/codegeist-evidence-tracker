@@ -1,5 +1,7 @@
 # Audit Readiness Assistant (Codegeist 2026)
 
+[![Tests](https://github.com/dckdeep/codegeist-evidence-tracker/actions/workflows/test.yml/badge.svg)](https://github.com/dckdeep/codegeist-evidence-tracker/actions/workflows/test.yml)
+
 A Forge app for Jira and Confluence that checks SOC 2 and ISO 27001 evidence and finds gaps before the auditor does, with a Rovo agent that explains them.
 
 ## Install
