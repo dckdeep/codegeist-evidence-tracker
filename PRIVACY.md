@@ -11,7 +11,7 @@ When someone opens the "Audit readiness" page in Jira, asks the Audit Readiness 
 - **Jira:** issues in one project (key `SEC` by default) that carry the labels in its control list. It reads the summary, labels, status, priority, due date, resolution date, created date and description.
 - **Confluence:** pages in one space (key `COMP` by default) that carry the labels in its control list. It reads the title, labels, body and last-updated date.
 
-The app reads this data as itself (the app's own permissions on the site), not as the person asking.
+By default the app reads this data as the person asking, with their own permissions, so it only sees what they can open. A site admin can set the app to read as itself instead (the `READ_AS` setting); then it uses the app's own permissions on the site.
 
 ## What the app writes
 

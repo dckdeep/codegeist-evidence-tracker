@@ -186,5 +186,68 @@ test('API errors come back as a readable message', async () => {
     requestConfluence: async () => response(200, { results: [], _links: {} }),
   }, { today: () => TODAY });
   const out = await safe((p) => app.listControlStatus(p))({});
-  assert.match(out.error, /Jira search failed with HTTP 401/);
+  assert.match(out.error, /You don't have permission to search Jira project SEC/);
+});
+
+test('other API errors keep the status and detail', async () => {
+  const { safe } = require('../src/app');
+  const app = createApp({
+    route,
+    requestJira: async () => response(500, { errorMessages: ['Internal error'] }),
+    requestConfluence: async () => response(200, { results: [], _links: {} }),
+  }, { today: () => TODAY });
+  const out = await safe((p) => app.listControlStatus(p))({});
+  assert.match(out.error, /Jira search failed with HTTP 500: .*Internal error/);
+});
+
+test('a Jira project the person cannot see gets a plain explanation', async () => {
+  const { safe } = require('../src/app');
+  const app = createApp({
+    route,
+    requestJira: async () => response(400, { errorMessages: ["The value 'SEC' does not exist for the field 'project'."] }),
+    requestConfluence: async () => response(200, { results: [], _links: {} }),
+  }, { today: () => TODAY });
+  const out = await safe((p) => app.listControlStatus(p))({});
+  assert.match(out.error, /Jira project SEC was not found, or you don't have access to it/);
+});
+
+test('READ_AS picks who the app reads as, and defaults to the user', () => {
+  const { settings, clientFor } = require('../src/app');
+  assert.equal(settings({}).readAs, 'user');
+  assert.equal(settings({ READ_AS: ' App ' }).readAs, 'app');
+  assert.equal(settings({ READ_AS: 'user' }).readAs, 'user');
+  assert.equal(settings({ READ_AS: 'something else' }).readAs, 'user');
+  const clients = { asApp: () => 'app client', asUser: () => 'user client' };
+  assert.equal(clientFor('user', clients), 'user client');
+  assert.equal(clientFor('app', clients), 'app client');
+});
+
+test('results say whose permissions they were read with', async () => {
+  const asUserApp = makeApp(fakeSite());
+  const status = await asUserApp.listControlStatus({});
+  assert.equal(status.readAs, 'user');
+  assert.match(status.scopeNote, /that you can open/);
+  const explained = await asUserApp.explainGap({ controlId: 'AC-01' });
+  assert.equal(explained.readAs, 'user');
+
+  const asAppApp = makeApp(fakeSite(), { READ_AS: 'app' });
+  const page = await asAppApp.getStatus();
+  assert.equal(page.readAs, 'app');
+  assert.match(page.scopeNote, /whoever asks/);
+});
+
+test('the evidence page says whose view it was built from', () => {
+  const { evidencePageStorage } = require('../src/rules/report');
+  const report = { today: TODAY, counts: { Pass: 0, Partial: 0, Gap: 0 }, results: [] };
+  assert.match(evidencePageStorage(report, { readAs: 'user' }), /only the tickets and pages that the person who published it could open/);
+  assert.match(evidencePageStorage(report, { readAs: 'app' }), /everything the app can read/);
+  assert.doesNotMatch(evidencePageStorage(report, {}), /could open|can read/);
+});
+
+test('a missing Allow access consent reaches Forge instead of being swallowed', async () => {
+  const { safe } = require('../src/app');
+  const consent = Object.assign(new Error('Authentication Required'), { name: 'NEEDS_AUTHENTICATION_ERR' });
+  await assert.rejects(safe(async () => { throw consent; })({}), (err) => err === consent);
+  const other = await safe(async () => { throw new Error('boom'); })({});
+  assert.match(other.error, /boom/);
 });

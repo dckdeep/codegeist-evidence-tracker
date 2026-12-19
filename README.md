@@ -33,7 +33,7 @@ On the sample data the check gives **5 passes** (AC-02, AC-03, BK-01, TR-01, PL-
 ```
 manifest.yml               Forge modules: rovo:agent, rovo:mcp, 3 actions, Jira global page
 controls.json              the 10 controls and their evidence rules
-src/index.js               Forge entry points (asApp + route)
+src/index.js               Forge entry points (asUser or asApp + route)
 src/app.js                 the actions and the page resolver
 src/rules/evaluate.js      the gap check: plain functions, no API calls
 src/rules/report.js        evidence page HTML and the agent's answers
@@ -100,6 +100,22 @@ forge variables set EVIDENCE_PAGE_TITLE "SOC 2 evidence index"
 forge deploy
 ```
 
+### Who the app reads as
+
+By default the app reads and writes **as the person asking** (`asUser()`). The Jira page, the Rovo agent and the MCP tools only see the tickets and pages that person can open, so nobody learns about evidence they aren't allowed to see. Two things follow from that:
+
+- The first time someone uses the app, Atlassian asks them to **Allow access** so the app can act for them.
+- Two people can get different results if they can open different tickets. Each answer says whose permissions it used, and the evidence index page notes that it lists only what its publisher could open.
+
+To read and write as the app instead, so that everyone gets the same answer whatever their own access:
+
+```bash
+forge variables set READ_AS app
+forge deploy
+```
+
+With `READ_AS=app`, anyone who can use the agent or the MCP tools sees the check's results for the whole project and space, including ticket titles and links, even if they can't open those tickets themselves. Use it only when the project and space are open to the same people who can use the app.
+
 ## How the rules read evidence
 
 - **Jira evidence date:** due date, else resolution date, else created date. `seed.py` sets the due date because Jira won't let you backdate tickets.
@@ -108,7 +124,5 @@ forge deploy
 - **Postmortems:** an incident counts as covered when its description names a page labelled `postmortem`, or the page mentions the issue key. The page must come within 10 days of resolution. A Sev1 or Sev2 resolved less than 10 days ago with no postmortem shows as Partial, not Gap.
 - **Vendors:** every vendor in the first column of the vendor register table needs a completed `vendor-review` ticket from the last year that names it.
 - **Partial:** one of two required sources is out of date, an event-based control has no events in the last 90 days, or a postmortem isn't due yet.
-
-The app reads and writes as itself (`asApp`), so everyone who asks gets the same answer, and the evidence index page is written by the app. This also means anyone who can use the agent or the MCP tools sees the check's results for project SEC and space COMP, including ticket titles and links, even if they can't open those tickets themselves. That's fine for a demo site. On a real site, keep the project and space open to the same people, or switch the reads to `asUser()`.
 
 The SOC 2 and ISO 27001 references are common mapping points, not an audit opinion.

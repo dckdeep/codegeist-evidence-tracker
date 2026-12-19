@@ -20,7 +20,10 @@ async function upsertEvidencePage(api, { spaceKey, title, storage }) {
     'Confluence space lookup',
   );
   const space = (spaces.results || [])[0];
-  if (!space) throw new Error(`Confluence space ${spaceKey} was not found. Create it, or set the CONFLUENCE_SPACE_KEY variable.`);
+  if (!space) {
+    throw new Error(`Confluence space ${spaceKey} was not found, or you don't have access to it. `
+      + 'Create it, ask for access, or set the CONFLUENCE_SPACE_KEY variable.');
+  }
 
   const found = await readJson(
     await api.requestConfluence(

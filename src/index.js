@@ -1,15 +1,16 @@
 'use strict';
 
 // Forge entry points: the three Rovo actions and the status page resolver.
-// The app reads and writes as itself (asApp), so the agent gives the same
-// answer whoever asks, and the evidence page is written by the app.
+// By default the app reads and writes as the person asking (asUser), so
+// nobody sees tickets or pages they can't open. Set the READ_AS variable to
+// "app" to read and write as the app instead (see README, "Who the app reads as").
 
-const { asApp, route } = require('@forge/api');
+const { asApp, asUser, route } = require('@forge/api');
 const Resolver = require('@forge/resolver').default;
-const { createApp, safe } = require('./app');
+const { createApp, safe, settings, clientFor } = require('./app');
 
 function app() {
-  const client = asApp();
+  const client = clientFor(settings().readAs, { asApp, asUser });
   return createApp({
     requestJira: (path, options) => client.requestJira(path, options),
     requestConfluence: (path, options) => client.requestConfluence(path, options),

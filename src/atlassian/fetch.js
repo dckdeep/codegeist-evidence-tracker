@@ -1,8 +1,9 @@
 'use strict';
 
 // Reads evidence from Jira (JQL by label) and Confluence (CQL by label).
-// `api` is { requestJira, requestConfluence, route } — asApp() from
-// @forge/api in the app, a stub in the tests.
+// `api` is { requestJira, requestConfluence, route } — asUser() or asApp()
+// from @forge/api in the app, a stub in the tests. With asUser(), Jira and
+// Confluence only return what the person asking is allowed to see.
 
 const { normalizeJiraIssue, normalizeConfluencePage } = require('../lib/normalize');
 
@@ -15,13 +16,36 @@ function quoteList(values) {
   return values.map((v) => `"${String(v).replace(/["\\]/g, '\\$&')}"`).join(', ');
 }
 
-async function readJson(res, what) {
+async function readJson(res, what, explain) {
   if (!res.ok) {
     let detail = '';
     try { detail = (await res.text()).slice(0, 300); } catch (e) { /* ignore */ }
+    const friendly = explain && explain(res.status, detail);
+    if (friendly) throw new Error(friendly);
     throw new Error(`${what} failed with HTTP ${res.status}${detail ? `: ${detail}` : ''}`);
   }
   return res.json();
+}
+
+// Jira answers a JQL search for a project you can't see (or that doesn't
+// exist) with HTTP 400 "The value 'SEC' does not exist for the field 'project'".
+function explainJira(projectKey) {
+  return (status, detail) => {
+    if (status === 400 && /does not exist for the field 'project'/i.test(detail)) {
+      return `Jira project ${projectKey} was not found, or you don't have access to it. `
+        + 'Ask a Jira admin for access, or set the JIRA_PROJECT_KEY variable.';
+    }
+    if (status === 401 || status === 403) {
+      return `You don't have permission to search Jira project ${projectKey}.`;
+    }
+    return null;
+  };
+}
+
+function explainConfluence(spaceKey) {
+  return (status) => ((status === 401 || status === 403)
+    ? `You don't have permission to search Confluence space ${spaceKey}.`
+    : null);
 }
 
 async function searchJira(api, { projectKey, labels }) {
@@ -37,7 +61,7 @@ async function searchJira(api, { projectKey, labels }) {
       headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
     });
-    const data = await readJson(res, 'Jira search');
+    const data = await readJson(res, 'Jira search', explainJira(projectKey));
     issues.push(...(data.issues || []));
     nextPageToken = data.nextPageToken;
     if (!nextPageToken || data.isLast) break;
@@ -57,7 +81,7 @@ async function searchConfluence(api, { spaceKey, labels }) {
       api.route`/wiki/rest/api/content/search?cql=${cql}&limit=${CONF_PAGE}&start=${start}&expand=${expand}`,
       { headers: { Accept: 'application/json' } },
     );
-    const data = await readJson(res, 'Confluence search');
+    const data = await readJson(res, 'Confluence search', explainConfluence(spaceKey));
     base = base || (data._links && data._links.base) || null;
     const results = data.results || [];
     pages.push(...results);

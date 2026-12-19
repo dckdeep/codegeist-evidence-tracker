@@ -15,8 +15,21 @@ function settings(env = process.env) {
     projectKey: env.JIRA_PROJECT_KEY || 'SEC',
     spaceKey: env.CONFLUENCE_SPACE_KEY || 'COMP',
     pageTitle: env.EVIDENCE_PAGE_TITLE || 'Evidence index',
+    // 'user' (default): read and write with the permissions of the person asking.
+    // 'app': read and write as the app, so everyone sees the same results.
+    readAs: String(env.READ_AS || 'user').trim().toLowerCase() === 'app' ? 'app' : 'user',
   };
 }
+
+/** Pick the @forge/api client for the READ_AS setting. */
+function clientFor(readAs, { asApp, asUser }) {
+  return readAs === 'app' ? asApp() : asUser();
+}
+
+const SCOPE_NOTE = {
+  user: 'Based only on the Jira tickets and Confluence pages that you can open.',
+  app: 'Based on everything the app can read in the project and space, whoever asks.',
+};
 
 /** Rovo passes action inputs at the top level of the payload; accept `inputs` too. */
 function input(payload, name) {
@@ -37,6 +50,15 @@ function knownIds() {
 function createApp(api, { env = process.env, today = todayUtc } = {}) {
   const cfg = settings(env);
 
+  function scope() {
+    return {
+      jiraProject: cfg.projectKey,
+      confluenceSpace: cfg.spaceKey,
+      readAs: cfg.readAs,
+      scopeNote: SCOPE_NOTE[cfg.readAs],
+    };
+  }
+
   async function runCheck(controlIds) {
     const evidence = await fetchEvidence(api, {
       projectKey: cfg.projectKey,
@@ -53,7 +75,7 @@ function createApp(api, { env = process.env, today = todayUtc } = {}) {
       return { error: `Unknown control ID: ${unknown.join(', ')}. Known controls: ${knownIds().join(', ')}.` };
     }
     const report = await runCheck(ids);
-    return { jiraProject: cfg.projectKey, confluenceSpace: cfg.spaceKey, ...statusForAgent(report) };
+    return { ...scope(), ...statusForAgent(report) };
   }
 
   async function explainGap(payload) {
@@ -63,7 +85,7 @@ function createApp(api, { env = process.env, today = todayUtc } = {}) {
       return { error: `Unknown control ID: ${id}. Known controls: ${knownIds().join(', ')}.` };
     }
     const report = await runCheck([id]);
-    return explanationForAgent(report.results[0]);
+    return { ...explanationForAgent(report.results[0]), readAs: cfg.readAs, scopeNote: SCOPE_NOTE[cfg.readAs] };
   }
 
   async function draftEvidencePage() {
@@ -71,23 +93,28 @@ function createApp(api, { env = process.env, today = todayUtc } = {}) {
     const page = await upsertEvidencePage(api, {
       spaceKey: cfg.spaceKey,
       title: cfg.pageTitle,
-      storage: evidencePageStorage(report, { generatedAt: report.today }),
+      storage: evidencePageStorage(report, { generatedAt: report.today, readAs: cfg.readAs }),
     });
     return {
       page,
       message: `${page.created ? 'Created' : 'Updated'} the "${page.title}" page in space ${cfg.spaceKey}.`,
       counts: report.counts,
+      readAs: cfg.readAs,
     };
   }
 
   /** Full report for the status page. */
   async function getStatus() {
     const report = await runCheck([]);
-    return { jiraProject: cfg.projectKey, confluenceSpace: cfg.spaceKey, ...report };
+    return { ...scope(), ...report };
   }
 
   return { listControlStatus, explainGap, draftEvidencePage, getStatus, settings: cfg };
 }
+
+// Forge throws this when the person hasn't yet allowed the app to act for
+// them. It must reach the platform, which then shows the "Allow access" prompt.
+const NEEDS_AUTHENTICATION_ERR = 'NEEDS_AUTHENTICATION_ERR';
 
 /** Run an action and turn a thrown error into something the agent can say. */
 function safe(fn) {
@@ -95,10 +122,11 @@ function safe(fn) {
     try {
       return await fn(payload);
     } catch (err) {
+      if (err && err.name === NEEDS_AUTHENTICATION_ERR) throw err;
       console.error(err);
       return { error: `The check could not finish: ${err.message}` };
     }
   };
 }
 
-module.exports = { createApp, safe, settings, parseIds };
+module.exports = { createApp, safe, settings, parseIds, clientFor, SCOPE_NOTE };

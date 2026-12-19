@@ -26,6 +26,8 @@ modules:
         Always cite the Jira keys and Confluence page titles from the results, with their links, so the
         reader can check the evidence. Do not invent tickets, pages, dates or controls. If an action returns
         an error, say what went wrong in one sentence and what the user can do about it.
+        If a result has a scopeNote, mention it once in your first answer, in a short sentence, so the
+        user knows whose permissions the results came from.
         The SOC 2 and ISO 27001 references are common mapping points, not an audit opinion: say so if the
         user asks whether they will pass an audit.
         Keep answers short and plain. Use a table only when listing all 10 controls.

@@ -89,6 +89,7 @@ const App = () => {
         <Text>
           Checked {report.today} against Jira project {report.jiraProject} and Confluence space {report.confluenceSpace}:{' '}
           {report.counts.Pass} passing, {report.counts.Partial} partial, {report.counts.Gap} with gaps.
+          {report.scopeNote ? ` ${report.scopeNote}` : ''}
         </Text>
       ) : null}
       {error ? (
