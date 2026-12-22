@@ -93,7 +93,8 @@ test('the sample needs nothing from the site', async () => {
   const refs = out.results.flatMap((r) => [...r.evidence, ...r.findings.flatMap((f) => f.refs)]);
   assert.ok(refs.length > 10);
   assert.ok(refs.every((r) => r.url === null));
-  assert.ok(refs.filter((r) => r.source === 'jira').every((r) => /^DEMO-\d+$/.test(r.key)));
+  // Rovo links anything shaped like a Jira key, even when there is no such ticket.
+  assert.doesNotMatch(JSON.stringify(out.results.map((r) => [r.summary, r.findings, r.evidence])), /\b(SEC|DEMO)-\d+/);
 });
 
 test('the sample gives the same result on any day', async () => {
@@ -110,7 +111,11 @@ test('the agent can use the sample too, even when it sends the flag as text', as
   assert.equal(status.controls.length, 10);
   const gap = await app.explainGap({ inputs: { controlId: 'CM-01', useSampleData: true } });
   assert.equal(gap.sampleData, true);
-  assert.match(gap.findings[0].message, /DEMO-10/);
+  assert.match(gap.findings[0].message, /^Sample ticket 10 "Hotfix/);
+  for (const answer of [status, gap]) {
+    assert.match(answer.links, /do not build URLs/);
+    assert.doesNotMatch(JSON.stringify(answer), /"url"|https?:|\b(SEC|DEMO)-\d+/);
+  }
   assert.match(gap.howToFix, /Approver/);
 });
 

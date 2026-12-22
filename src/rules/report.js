@@ -70,7 +70,10 @@ function evidencePageStorage(report, { generatedAt, sampleData = false } = {}) {
 }
 
 function compactRef(r) {
-  return { source: r.source, key: r.key, title: r.title, date: r.date, url: r.url };
+  const out = { source: r.source, key: r.key, title: r.title, date: r.date };
+  // Leave the field out when there is no link, so an agent has nothing to fill in.
+  if (r.url) out.url = r.url;
+  return out;
 }
 
 /** Short per-control records for the agent: enough to answer, small enough to keep its context light. */

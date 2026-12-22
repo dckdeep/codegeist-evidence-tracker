@@ -14,6 +14,7 @@ const { FriendlyError, isConsentError } = require('./lib/errors');
 const { todayUtc } = require('./lib/dates');
 
 const SAMPLE_NOTE = 'This is built-in sample data for a made-up company, Lumenpath Labs. None of it comes from your site.';
+const SAMPLE_LINKS_NOTE = 'These tickets and pages do not exist on this site and have no links. Write their names as plain text and do not build URLs for them.';
 const AS_USER_NOTE = 'Only the tickets and pages that you can open are included.';
 
 // Keys are placed inside JQL and CQL, so accept nothing that could end the quoted string.
@@ -99,6 +100,11 @@ function createApp(api, { env = process.env, today = todayUtc, userApi } = {}) {
     return { report, about };
   }
 
+  /** Extra guidance for agents, which the status page has no use for. */
+  function forAgent(about) {
+    return about.sampleData ? { ...about, links: SAMPLE_LINKS_NOTE } : about;
+  }
+
   async function listControlStatus(payload) {
     const ids = parseIds(input(payload, 'controlIds'));
     const unknown = ids.filter((id) => !knownIds().includes(id));
@@ -106,7 +112,7 @@ function createApp(api, { env = process.env, today = todayUtc, userApi } = {}) {
       return { error: `Unknown control ID: ${unknown.join(', ')}. Known controls: ${knownIds().join(', ')}.` };
     }
     const { report, about } = await runCheck(target(payload), ids);
-    return { ...about, ...statusForAgent(report) };
+    return { ...forAgent(about), ...statusForAgent(report) };
   }
 
   async function explainGap(payload) {
@@ -116,7 +122,7 @@ function createApp(api, { env = process.env, today = todayUtc, userApi } = {}) {
       return { error: `Unknown control ID: ${id}. Known controls: ${knownIds().join(', ')}.` };
     }
     const { report, about } = await runCheck(target(payload), [id]);
-    return { ...about, ...explanationForAgent(report.results[0]) };
+    return { ...forAgent(about), ...explanationForAgent(report.results[0]) };
   }
 
   /** The sample and other projects get their own page, so they never replace the main one. */

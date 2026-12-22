@@ -55,14 +55,15 @@ function rawPages(today) {
 }
 
 /**
- * Evidence for the sample mode. Tickets are numbered DEMO-1, DEMO-2 and so on,
- * and nothing has a link, so it can't be mistaken for a ticket on this site.
+ * Evidence for the sample mode. Nothing has a link, and the names don't look
+ * like Jira keys: Rovo turns anything shaped like DEMO-10 into a link to a
+ * ticket that isn't there.
  */
 function sampleEvidence(today) {
-  const unlinked = (item) => ({ ...item, url: null });
+  const named = (kind) => (item, i) => ({ ...item, key: `Sample ${kind} ${i + 1}`, url: null });
   return {
-    issues: rawIssues(today, 'DEMO').map((r) => unlinked(normalizeJiraIssue(r))),
-    pages: rawPages(today).map((r) => unlinked(normalizeConfluencePage(r))),
+    issues: rawIssues(today).map((r) => normalizeJiraIssue(r)).map(named('ticket')),
+    pages: rawPages(today).map((r) => normalizeConfluencePage(r)).map(named('page')),
   };
 }
 
