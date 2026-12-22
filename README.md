@@ -117,7 +117,7 @@ forge deploy
 
 ## How the rules read evidence
 
-- **Jira evidence date:** due date, else resolution date, else created date. `seed.py` sets the due date because Jira won't let you backdate tickets.
+- **Jira evidence date:** due date, else resolution date, else created date. If Jira set no resolution date on a finished ticket, the day it moved to Done is used. `seed.py` sets the due date because Jira won't let you backdate tickets.
 - **Confluence evidence date:** the page's `Review date: YYYY-MM-DD` line, else when it was last updated.
 - **Approver, test, owner:** `Approver:`, `Test:` and `Owner:` lines in the ticket or page. A value of "none", "n/a", "tbd" or "not yet written" counts as missing.
 - **Postmortems:** an incident counts as covered when its description names a page labelled `postmortem`, or the page mentions the issue key. The page must come within 10 days of resolution. A Sev1 or Sev2 resolved less than 10 days ago with no postmortem shows as Partial, not Gap.

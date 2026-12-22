@@ -72,9 +72,16 @@ function checkPerEventJira(control, cfg, issues, today, defaultWindow, findings)
 
   for (const issue of inScope) {
     if (cfg.max_days_open !== undefined) {
-      const end = issue.done ? (issue.resolutionDate || today) : today;
-      const open = issue.created ? daysBetween(issue.created, end) : null;
-      if (open !== null && open > cfg.max_days_open) {
+      const end = issue.done ? issue.resolutionDate : today;
+      const open = issue.created && end ? daysBetween(issue.created, end) : null;
+      if (issue.done && !end) {
+        // Never count a finished ticket as still open: that would add a day every day.
+        findings.push({
+          severity: 'warning',
+          message: `${issue.key} "${issue.title}" is done but has no closing date, so how long it was open can't be checked.`,
+          refs: [ref(issue)],
+        });
+      } else if (open !== null && open > cfg.max_days_open) {
         findings.push({
           severity: 'gap',
           message: `${issue.key} "${issue.title}" ${issue.done ? 'was' : 'has been'} open ${open} days; the limit is ${cfg.max_days_open}.`,

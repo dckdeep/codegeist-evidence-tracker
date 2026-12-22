@@ -8,7 +8,7 @@ Audit Readiness Assistant is a Forge app for Jira and Confluence, built by Deep 
 
 When someone opens the "Audit readiness" page in Jira, asks the Audit Readiness Assistant agent in Rovo, or calls the app's MCP tools, the app reads from the site it is installed on:
 
-- **Jira:** issues in one project (key `SEC` by default, or the one the person chooses) that carry the labels in its control list. It reads the summary, labels, status, priority, due date, resolution date, created date and description.
+- **Jira:** issues in one project (key `SEC` by default, or the one the person chooses) that carry the labels in its control list. It reads the summary, labels, status, priority, due date, resolution date, the date its status category last changed, created date and description.
 - **Confluence:** pages in one space (key `COMP` by default, or the one the person chooses) that carry the labels in its control list. It reads the title, labels, body and last-updated date.
 
 When someone opens the project and space picker, the app also lists the names and keys of the projects and spaces that person can open.

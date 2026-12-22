@@ -7,7 +7,7 @@
 const { normalizeJiraIssue, normalizeConfluencePage } = require('../lib/normalize');
 const { FriendlyError, readJson } = require('../lib/errors');
 
-const JIRA_FIELDS = ['summary', 'labels', 'status', 'priority', 'duedate', 'resolutiondate', 'created', 'description'];
+const JIRA_FIELDS = ['summary', 'labels', 'status', 'statuscategorychangedate', 'priority', 'duedate', 'resolutiondate', 'created', 'description'];
 const JIRA_PAGE = 100;
 const CONF_PAGE = 50;
 const MAX_PAGES = 20; // 2,000 issues or 1,000 pages is far more than a demo needs

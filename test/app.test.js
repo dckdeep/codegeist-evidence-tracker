@@ -102,6 +102,8 @@ test('listControlStatus reads the site and returns 5 passes and 5 gaps', async (
   assert.ok(cm.evidence.length <= 3);
   // One Jira search and one Confluence search, whatever the number of controls.
   assert.equal(site.calls.filter((c) => c.product === 'jira').length, 1);
+  // Without this field, finished tickets with no resolution date would look open.
+  assert.ok(JSON.parse(site.calls.find((c) => c.product === 'jira').options.body).fields.includes('statuscategorychangedate'));
   assert.equal(site.calls.filter((c) => c.product === 'confluence').length, 1);
 });
 

@@ -30,7 +30,7 @@ Every growing company that sells to bigger customers ends up facing a SOC 2 or I
 - A `rovo:mcp` module that exposes the same actions as MCP tools.
 - The gap check is plain code, not a prompt. It searches Jira with JQL and Confluence with CQL by label, reads each item's evidence date, and applies each control's rule from a control catalogue (`controls.json`). The agent is instructed to report only what the check returns.
 - A Jira global page built with UI Kit, and the evidence page written through the Confluence v2 API.
-- 42 unit tests run the rules on the sample data and expect 5 passes and 5 gaps.
+- 46 unit tests run the rules on the sample data and expect 5 passes and 5 gaps.
 - The app makes no calls outside Atlassian: it only uses the Jira and Confluence APIs on the site it's installed on.
 
 ## Challenges we ran into
@@ -40,7 +40,7 @@ Jira and Confluence don't let you backdate tickets or pages, so the sample data 
 - The status comes from plain rules, not a model, so the same data always gives the same answer, and every Pass or Gap links to the ticket or page behind it.
 - One set of three actions serves the Rovo agent, MCP clients and the Jira page, so all three always agree.
 - The gaps are the kind auditors actually flag: a hotfix shipped during an incident with no approver, a Sev1 with no postmortem, a vendor that was never reviewed.
-- 42 tests cover every rule on the sample data, the agent's actions against a fake Jira and Confluence, and the manifest's wiring.
+- 46 tests cover every rule on the sample data, the agent's actions against a fake Jira and Confluence, and the manifest's wiring.
 - You can try it straight after installing: built-in sample data, with no project, token or script to set up.
 
 ## What we learned

@@ -4,7 +4,8 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const controls = require('../controls.json');
 const { evaluateAll, evaluateControl, labelsFor } = require('../src/rules/evaluate');
-const { sampleEvidence } = require('./fixtures');
+const { normalizeJiraIssue, normalizeConfluencePage } = require('../src/lib/normalize');
+const { sampleEvidence, rawIssues, rawPages } = require('./fixtures');
 
 const TODAY = '2026-12-18';
 
@@ -117,4 +118,56 @@ test('labelsFor lists every label the controls query', () => {
   assert.ok(jira.includes('prod-change') && jira.includes('incident'));
   assert.ok(confluence.includes('postmortem') && confluence.includes('policy'));
   assert.ok(!jira.includes('postmortem'));
+});
+
+/** The sample as a site returns it when its workflow never sets a resolution. */
+function withoutResolutions(seededOn, { movedToDone }) {
+  return {
+    issues: rawIssues(seededOn).map((raw) => normalizeJiraIssue({
+      ...raw,
+      fields: {
+        ...raw.fields,
+        resolutiondate: null,
+        statuscategorychangedate: movedToDone ? `${seededOn}T09:30:00.000+0530` : undefined,
+      },
+    })),
+    pages: rawPages(seededOn).map((raw) => normalizeConfluencePage(raw)),
+  };
+}
+
+test('a done ticket without a resolution date does not look open for longer every day', () => {
+  const evidence = withoutResolutions('2026-12-19', { movedToDone: true });
+  for (const today of ['2026-12-19', '2026-12-22', '2027-01-10', '2027-01-31']) {
+    const report = evaluateAll(controls, evidence, { today });
+    assert.equal(byId(report)['AC-02'].status, 'Pass', `${today}: ${byId(report)['AC-02'].summary}`);
+    assert.deepEqual(report.counts, { Pass: 5, Partial: 0, Gap: 5 }, today);
+  }
+});
+
+test('a done ticket with no closing date at all is Partial, because it cannot be checked', () => {
+  const evidence = withoutResolutions('2026-12-19', { movedToDone: false });
+  const result = byId(evaluateAll(controls, evidence, { today: '2026-12-22' }))['AC-02'];
+  assert.equal(result.status, 'Partial');
+  assert.match(result.summary, /is done but has no closing date/);
+});
+
+test('a leaver ticket that took too long is still a gap when only the move to Done is known', () => {
+  const raw = {
+    key: 'SEC-9',
+    fields: {
+      summary: 'Offboard: late', labels: ['offboarding'], created: '2026-12-01T09:00:00.000+0000', resolutiondate: null,
+      statuscategorychangedate: '2026-12-06T09:00:00.000+0000', status: { name: 'Done', statusCategory: { key: 'done' } },
+    },
+  };
+  const result = evaluateControl(control('AC-02'), { issues: [normalizeJiraIssue(raw)], pages: [] }, { today: TODAY });
+  assert.equal(result.status, 'Gap');
+  assert.match(result.summary, /was open 5 days; the limit is 2/);
+});
+
+test('an open ticket that moved between columns does not get a closing date', () => {
+  const raw = {
+    key: 'SEC-10',
+    fields: { created: '2026-12-01T09:00:00.000+0000', statuscategorychangedate: '2026-12-02T09:00:00.000+0000', status: { statusCategory: { key: 'indeterminate' } } },
+  };
+  assert.equal(normalizeJiraIssue(raw).resolutionDate, null);
 });

@@ -25,22 +25,25 @@ function normalizeJiraIssue(raw, siteUrl) {
   // priority field; that line wins over the field, which would then hold Jira's default.
   const written = findField(text, 'Priority');
   const writtenPriority = written && PRIORITY_NAMES.find((p) => p.toLowerCase() === written.toLowerCase());
+  const done = statusCategory === 'done' || Boolean(f.resolutiondate);
   const dueDate = toDay(f.duedate);
-  const resolutionDate = toDay(f.resolutiondate);
+  // Many workflows move a ticket to Done without setting a resolution, which
+  // leaves resolutiondate empty. The day it moved to Done says the same thing.
+  const resolutionDate = toDay(f.resolutiondate) || (done ? toDay(f.statuscategorychangedate) : null);
   const created = toDay(f.created);
   return {
     source: 'jira',
     key: raw.key,
     title: f.summary || raw.key,
     labels: lower(f.labels),
-    done: statusCategory === 'done' || Boolean(f.resolutiondate),
+    done,
     status: (f.status && f.status.name) || null,
     priority: writtenPriority || (f.priority && f.priority.name) || null,
     dueDate,
     resolutionDate,
     created,
     // Evidence date: due date when set (seed.py uses it, since Jira can't be
-    // backdated), else resolution date, else creation date.
+    // backdated), else the day it was resolved or moved to Done, else creation date.
     evidenceDate: dueDate || resolutionDate || created,
     text,
     url: siteUrl ? `${siteUrl.replace(/\/$/, '')}/browse/${raw.key}` : `/browse/${raw.key}`,
