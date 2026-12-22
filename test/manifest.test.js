@@ -50,3 +50,20 @@ test('tool descriptions make sense without the agent prompt', () => {
   assert.match(actions['list-control-status'].description, new RegExp(`${ids[0]} to ${ids[ids.length - 1]}`));
   assert.match(actions['draft-evidence-page'].description, /Writes to Confluence/);
 });
+
+test('every action can use another project, another space or the sample data', () => {
+  for (const action of modules.action) {
+    assert.equal(action.inputs.jiraProject.type, 'string', action.key);
+    assert.equal(action.inputs.confluenceSpace.type, 'string', action.key);
+    assert.equal(action.inputs.useSampleData.type, 'boolean', action.key);
+    for (const name of ['jiraProject', 'confluenceSpace', 'useSampleData']) assert.equal(action.inputs[name].required, false);
+  }
+});
+
+test('the permissions are the ones people agreed to when they installed the app', () => {
+  // A new scope makes every site admin approve the app again, so change this on purpose.
+  assert.deepEqual([...manifest.permissions.scopes].sort(), [
+    'read:confluence-content.all', 'read:jira-work', 'read:page:confluence',
+    'read:space:confluence', 'search:confluence', 'write:page:confluence',
+  ]);
+});

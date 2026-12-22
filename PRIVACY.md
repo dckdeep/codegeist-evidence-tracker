@@ -8,14 +8,18 @@ Audit Readiness Assistant is a Forge app for Jira and Confluence, built by Deep 
 
 When someone opens the "Audit readiness" page in Jira, asks the Audit Readiness Assistant agent in Rovo, or calls the app's MCP tools, the app reads from the site it is installed on:
 
-- **Jira:** issues in one project (key `SEC` by default) that carry the labels in its control list. It reads the summary, labels, status, priority, due date, resolution date, created date and description.
-- **Confluence:** pages in one space (key `COMP` by default) that carry the labels in its control list. It reads the title, labels, body and last-updated date.
+- **Jira:** issues in one project (key `SEC` by default, or the one the person chooses) that carry the labels in its control list. It reads the summary, labels, status, priority, due date, resolution date, created date and description.
+- **Confluence:** pages in one space (key `COMP` by default, or the one the person chooses) that carry the labels in its control list. It reads the title, labels, body and last-updated date.
 
-The app reads this data as itself (the app's own permissions on the site), not as the person asking.
+When someone opens the project and space picker, the app also lists the names and keys of the projects and spaces that person can open.
+
+The app reads the default project and space as itself (the app's own permissions on the site), not as the person asking. It reads any other project or space, and the picker's lists, with the permissions of the person asking.
+
+The built-in sample data ships with the app. Using it reads nothing from the site.
 
 ## What the app writes
 
-When asked to, the app creates or updates one Confluence page, "Evidence index", in the same space. That page lists each control, its status and links to the issues and pages behind it.
+When asked to, the app creates or updates one Confluence page, "Evidence index", in the same space (or in the space the person chooses). For another project or the sample data, the page's title says so. It never replaces a page that it didn't write. That page lists each control, its status and links to the issues and pages behind it.
 
 ## What the app stores and sends
 

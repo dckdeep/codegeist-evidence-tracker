@@ -1,27 +1,20 @@
 'use strict';
 
 // Reads evidence from Jira (JQL by label) and Confluence (CQL by label).
-// `api` is { requestJira, requestConfluence, route } — asApp() from
+// `api` is { requestJira, requestConfluence, route }: asApp() or asUser() from
 // @forge/api in the app, a stub in the tests.
 
 const { normalizeJiraIssue, normalizeConfluencePage } = require('../lib/normalize');
+const { FriendlyError, readJson } = require('../lib/errors');
 
 const JIRA_FIELDS = ['summary', 'labels', 'status', 'priority', 'duedate', 'resolutiondate', 'created', 'description'];
 const JIRA_PAGE = 100;
 const CONF_PAGE = 50;
 const MAX_PAGES = 20; // 2,000 issues or 1,000 pages is far more than a demo needs
+const ACCEPT_JSON = { headers: { Accept: 'application/json' } };
 
 function quoteList(values) {
   return values.map((v) => `"${String(v).replace(/["\\]/g, '\\$&')}"`).join(', ');
-}
-
-async function readJson(res, what) {
-  if (!res.ok) {
-    let detail = '';
-    try { detail = (await res.text()).slice(0, 300); } catch (e) { /* ignore */ }
-    throw new Error(`${what} failed with HTTP ${res.status}${detail ? `: ${detail}` : ''}`);
-  }
-  return res.json();
 }
 
 async function searchJira(api, { projectKey, labels }) {
@@ -55,7 +48,7 @@ async function searchConfluence(api, { spaceKey, labels }) {
   for (let page = 0; page < MAX_PAGES; page += 1) {
     const res = await api.requestConfluence(
       api.route`/wiki/rest/api/content/search?cql=${cql}&limit=${CONF_PAGE}&start=${start}&expand=${expand}`,
-      { headers: { Accept: 'application/json' } },
+      ACCEPT_JSON,
     );
     const data = await readJson(res, 'Confluence search');
     base = base || (data._links && data._links.base) || null;
@@ -69,14 +62,64 @@ async function searchConfluence(api, { spaceKey, labels }) {
   return { pages, base };
 }
 
+/** False only when Jira says the project isn't there (or this reader can't see it). */
+async function projectExists(api, projectKey) {
+  const res = await api.requestJira(api.route`/rest/api/3/project/${projectKey}`, ACCEPT_JSON);
+  return res.status !== 404;
+}
+
+/** False only when Confluence answers and doesn't list the space. */
+async function spaceExists(api, spaceKey) {
+  const res = await api.requestConfluence(api.route`/wiki/api/v2/spaces?keys=${spaceKey}`, ACCEPT_JSON);
+  if (!res.ok) return true;
+  return ((await res.json()).results || []).length > 0;
+}
+
+/**
+ * Run a search, and when it fails or finds nothing, work out whether that is
+ * because the project or space isn't there. Asking directly is safer than
+ * reading the error text, which Jira translates into the site's language.
+ */
+async function searchOrExplain({ search, isEmpty, exists, notFound, product }) {
+  let result;
+  try {
+    result = await search();
+  } catch (err) {
+    if ((err.status === 400 || err.status === 404) && !(await exists())) {
+      throw new FriendlyError(notFound, { setupNeeded: true });
+    }
+    if (err.status === 401 || err.status === 403) {
+      throw new FriendlyError(
+        `${product} search failed with HTTP ${err.status}. Check that the app is installed on ${product} and that you can open it.`,
+        { setupNeeded: true },
+      );
+    }
+    throw err;
+  }
+  if (isEmpty(result) && !(await exists())) throw new FriendlyError(notFound, { setupNeeded: true });
+  return result;
+}
+
 /**
  * Fetch and normalise all evidence for the given labels.
  * Returns { issues, pages, siteUrl }.
  */
 async function fetchEvidence(api, { projectKey, spaceKey, labels }) {
   const [rawIssues, conf] = await Promise.all([
-    searchJira(api, { projectKey, labels: labels.jira }),
-    searchConfluence(api, { spaceKey, labels: labels.confluence }),
+    searchOrExplain({
+      search: () => searchJira(api, { projectKey, labels: labels.jira }),
+      isEmpty: (issues) => !issues.length,
+      exists: () => projectExists(api, projectKey),
+      notFound: `Jira project ${projectKey} was not found, or you can't open it.`,
+      product: 'Jira',
+    }),
+    searchOrExplain({
+      search: () => searchConfluence(api, { spaceKey, labels: labels.confluence }),
+      isEmpty: (found) => !found.pages.length,
+      exists: () => spaceExists(api, spaceKey),
+      notFound: `Confluence space ${spaceKey} was not found, or you can't open it.`,
+      product: 'Confluence',
+    }),
   ]);
   // Confluence reports its base URL (https://site.atlassian.net/wiki); the Jira
   // site is the same host, which gives us browse links without another call.

@@ -23,13 +23,14 @@ Every growing company that sells to bigger customers ends up facing a SOC 2 or I
 - **A Rovo agent you can ask in plain words**: "Are we ready for SOC 2?", "Why is CM-01 failing?" It answers with the exact tickets and pages behind each gap, and how to fix it.
 - **Builds an evidence index page** in Confluence: one row per control, with its SOC 2 and ISO 27001:2022 references, status, evidence links and gap notes.
 - **Works outside Rovo too**: the same three actions are MCP tools, so MCP clients such as Claude or Cursor can run the check.
+- **Works on any project**: pick your own Jira project and Confluence space, or start with the built-in sample data.
 
 ## How we built it
 - A Forge app with a `rovo:agent` module and three Rovo actions: `list-control-status`, `explain-gap` and `draft-evidence-page`.
 - A `rovo:mcp` module that exposes the same actions as MCP tools.
 - The gap check is plain code, not a prompt. It searches Jira with JQL and Confluence with CQL by label, reads each item's evidence date, and applies each control's rule from a control catalogue (`controls.json`). The agent is instructed to report only what the check returns.
 - A Jira global page built with UI Kit, and the evidence page written through the Confluence v2 API.
-- 23 unit tests run the rules on the sample data and expect 5 passes and 5 gaps.
+- 42 unit tests run the rules on the sample data and expect 5 passes and 5 gaps.
 - The app makes no calls outside Atlassian: it only uses the Jira and Confluence APIs on the site it's installed on.
 
 ## Challenges we ran into
@@ -39,7 +40,8 @@ Jira and Confluence don't let you backdate tickets or pages, so the sample data 
 - The status comes from plain rules, not a model, so the same data always gives the same answer, and every Pass or Gap links to the ticket or page behind it.
 - One set of three actions serves the Rovo agent, MCP clients and the Jira page, so all three always agree.
 - The gaps are the kind auditors actually flag: a hotfix shipped during an incident with no approver, a Sev1 with no postmortem, a vendor that was never reviewed.
-- 23 tests cover every rule on the sample data, the agent's actions against a fake Jira and Confluence, and the manifest's wiring.
+- 42 tests cover every rule on the sample data, the agent's actions against a fake Jira and Confluence, and the manifest's wiring.
+- You can try it straight after installing: built-in sample data, with no project, token or script to set up.
 
 ## What we learned
 - On Forge, the same action can be a Rovo agent tool and an MCP tool. Outside Rovo, though, the tool description is all a client sees, so it has to name the controls and say when it writes data.
@@ -91,12 +93,12 @@ More controls, custom control catalogues per company, reminders before evidence 
 Forge, Rovo (`rovo:agent`, `rovo:mcp`), UI Kit, Jira REST API, Confluence REST API, JavaScript (Node.js).
 
 ## Instructions for judges
-1. Open the installation link and install the app on your test site, for **both Jira and Confluence**. [check: link]
-2. Create a Jira project with key **SEC** and a Confluence space with key **COMP**.
-3. Load the sample data (a made-up company, Lumenpath Labs): set ATLASSIAN_SITE, ATLASSIAN_EMAIL and ATLASSIAN_API_TOKEN, then run `python3 sample-data/seed.py`. [check: where judges get the script, e.g. a public repo or a zip]
-4. Open Rovo chat, pick **Audit Readiness Assistant**, and ask "Are we ready for SOC 2?"
-5. Expected: 5 controls pass and 5 show gaps (access review overdue, a prod hotfix with no approver, a Sev1 with no postmortem, a critical CVE past its fix-by date, a vendor with no review).
-6. Ask "Create the evidence page" and open the new page in the COMP space.
+1. Open the installation link and install the app on your test site, for **both Jira and Confluence**.
+2. In Jira, open **Apps → Audit readiness** and click **Try with sample data**. No project, API token or script is needed.
+3. Expected: 5 controls pass and 5 show gaps (access review overdue, a prod hotfix with no approver, a Sev1 with no postmortem, a critical CVE past its fix-by date, a vendor with no review).
+4. Click **Create a sample evidence page**, choose any Confluence space and open the new page.
+5. Open Rovo chat, pick **Audit Readiness Assistant**, and ask "Show me an example with sample data", then "Why is CM-01 failing?"
+6. Optional: click **Check my own project** to run it on your own Jira project and Confluence space.
 Note: Rovo needs to be enabled on the test site.
 
 ## Video script (target 3 to 4 minutes, public on YouTube, no copyrighted music)

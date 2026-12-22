@@ -3,14 +3,8 @@
 // Creates or updates the "Evidence index" page in the compliance space with
 // the Confluence v2 API. `api` is { requestConfluence, route }.
 
-async function readJson(res, what) {
-  if (!res.ok) {
-    let detail = '';
-    try { detail = (await res.text()).slice(0, 300); } catch (e) { /* ignore */ }
-    throw new Error(`${what} failed with HTTP ${res.status}${detail ? `: ${detail}` : ''}`);
-  }
-  return res.json();
-}
+const { FriendlyError, readJson } = require('../lib/errors');
+const { PAGE_MARKER } = require('../rules/report');
 
 const JSON_HEADERS = { Accept: 'application/json', 'Content-Type': 'application/json' };
 
@@ -20,16 +14,24 @@ async function upsertEvidencePage(api, { spaceKey, title, storage }) {
     'Confluence space lookup',
   );
   const space = (spaces.results || [])[0];
-  if (!space) throw new Error(`Confluence space ${spaceKey} was not found. Create it, or set the CONFLUENCE_SPACE_KEY variable.`);
+  if (!space) {
+    throw new FriendlyError(`Confluence space ${spaceKey} was not found, or you can't open it. Choose another space, or create it first.`);
+  }
 
   const found = await readJson(
     await api.requestConfluence(
-      api.route`/wiki/api/v2/pages?space-id=${space.id}&title=${title}&status=current`,
+      api.route`/wiki/api/v2/pages?space-id=${space.id}&title=${title}&status=current&body-format=storage`,
       { headers: { Accept: 'application/json' } },
     ),
     'Confluence page lookup',
   );
   const existing = (found.results || [])[0];
+  // Any space can be picked, so never replace a page that someone wrote by hand.
+  const oldBody = (existing && existing.body && existing.body.storage && existing.body.storage.value) || '';
+  if (existing && !oldBody.includes(PAGE_MARKER)) {
+    throw new FriendlyError(`Space ${spaceKey} already has a page called "${title}" that this app didn't create, so it was left alone. `
+      + 'Rename that page or choose another space.');
+  }
   const body = { representation: 'storage', value: storage };
 
   let page;
